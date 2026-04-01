@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: cajero-postgres
+    environment:
+      POSTGRES_DB: cajero_pos
+      POSTGRES_USER: cajero_user
+      POSTGRES_PASSWORD: cajero_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: cajero-web
+    depends_on:
+      - postgres
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8080
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: cajero_pos
+      DB_USERNAME: cajero_user
+      DB_PASSWORD: cajero_pass
+      APP_BASE_URL: http://localhost:8080
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base de datos</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <h1>PanSoft POS</h1>
+        <nav>
+            <a th:href="@{/}">Dashboard</a>
+            <a th:href="@{/caja}">Caja</a>
+            <a th:href="@{/productos}">Productos</a>
+            <a th:href="@{/reportes}">Reportes</a>
+            <a class="active" th:href="@{/base-datos}">Base de datos</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Acceso a H2 Console</h3>
+            </div>
+
+            <p class="muted">Abre la consola y usa exactamente estos datos:</p>
+
+            <div class="db-grid">
+                <article class="metric-card">
+                    <span>URL JDBC</span>
+                    <strong th:text="${jdbcUrl}"></strong>
+                </article>
+                <article class="metric-card">
+                    <span>Usuario</span>
+                    <strong th:text="${username}"></strong>
+                </article>
+                <article class="metric-card">
+                    <span>Contrasena</span>
+                    <strong>(vacia)</strong>
+                </article>
+            </div>
+
+            <div class="empty-box">
+                En la pantalla de H2 no uses el valor por defecto <code>jdbc:h2:~/test</code>. Reemplazalo por <code th:text="${jdbcUrl}"></code>.
+            </div>
+
+            <a class="primary-btn" th:href="@{/h2-console}" target="_blank">Abrir H2 Console</a>
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caja</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/cash-register.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <h1>PanSoft POS</h1>
+        <nav>
+            <a th:href="@{/}">Dashboard</a>
+            <a class="active" th:href="@{/caja}">Caja</a>
+            <a th:href="@{/productos}">Productos</a>
+            <a th:href="@{/reportes}">Reportes</a>
+            <a th:href="@{/base-datos}">Base de datos</a>
+        </nav>
+    </aside>
+
+    <main class="content cash-layout">
+        <section class="panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Productos disponibles</h3>
+                    <p class="muted">Selecciona productos rapido desde tarjetas visuales.</p>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert error" th:text="${errorMessage}"></div>
+            <div th:if="${openSession == null}" class="alert error">No hay una caja abierta. Debes abrir un turno desde el dashboard antes de cobrar.</div>
+
+            <div class="product-showcase">
+                <article class="product-card product-card-pop" th:each="product : ${products}">
+                    <div class="product-pill" th:text="${product.category.name}"></div>
+                    <div class="product-main">
+                        <span class="sku" th:text="${product.sku}"></span>
+                        <h4 th:text="${product.name}"></h4>
+                        <p th:text="${product.description != null && !product.description.isBlank() ? product.description : 'Producto listo para venta en caja.'}"></p>
+                    </div>
+                    <div class="product-footer product-footer-pop">
+                        <div>
+                            <strong th:text="${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}"></strong>
+                            <small th:text="'Stock: ' + ${product.stock}"></small>
+                        </div>
+                    </div>
+                    <form class="product-actions" th:action="@{/caja/agregar/{productId}(productId=${product.id})}" method="post">
+                        <input type="number" name="quantity" min="1" value="1">
+                        <button class="primary-btn" type="submit">Agregar</button>
+                    </form>
+                </article>
+            </div>
+        </section>
+
+        <section class="cash-sidebar-stack">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Venta actual</h3>
+                        <p class="muted">Calcula el cambio al instante y guarda tickets por mesa.</p>
+                    </div>
+                </div>
+
+                <div class="cart-list" th:if="${!#lists.isEmpty(cart.items)}">
+                    <article class="cart-item-card" th:each="item : ${cart.items}">
+                        <div>
+                            <strong th:text="${item.name}"></strong>
+                            <p th:text="'Cantidad: ' + ${item.quantity}"></p>
+                        </div>
+                        <div class="cart-item-actions">
+                            <span th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'COMMA', 2, 'POINT')}"></span>
+                            <form th:action="@{/caja/eliminar/{productId}(productId=${item.productId})}" method="post">
+                                <button class="secondary-btn" type="submit">Quitar</button>
+                            </form>
+                        </div>
+                    </article>
+                </div>
+                <div class="empty-box" th:if="${#lists.isEmpty(cart.items)}">
+                    Agrega productos para iniciar una venta o guardar una mesa.
+                </div>
+
+                <div class="totals" th:attr="data-total=${cart.total}" id="current-sale-summary">
+                    <div><span>Subtotal</span><strong th:text="${#numbers.formatDecimal(cart.subtotal, 1, 'COMMA', 2, 'POINT')}"></strong></div>
+                    <div><span>IVA</span><strong th:text="${#numbers.formatDecimal(cart.tax, 1, 'COMMA', 2, 'POINT')}"></strong></div>
+                    <div class="grand-total"><span>Total</span><strong class="sale-total-label" th:text="${#numbers.formatDecimal(cart.total, 1, 'COMMA', 2, 'POINT')}"></strong></div>
+                </div>
+
+                <form class="cash-form" th:action="@{/caja/cobrar}" method="post">
+                    <select name="paymentMethod" class="payment-method-select">
+                        <option value="EFECTIVO">Efectivo</option>
+                        <option value="TARJETA">Tarjeta</option>
+                        <option value="TRANSFERENCIA">Transferencia</option>
+                    </select>
+                    <input type="number" step="0.01" name="amountReceived" class="amount-received-input" placeholder="Valor recibido">
+                    <div class="change-box">
+                        <span>Valor ingresado</span>
+                        <strong class="amount-received-label">0.00</strong>
+                        <span>Cambio</span>
+                        <strong class="change-due-label">0.00</strong>
+                    </div>
+                    <button class="primary-btn" type="submit" th:disabled="${openSession == null}">Finalizar venta</button>
+                </form>
+
+                <form class="hold-ticket-form" th:action="@{/caja/guardar-ticket}" method="post">
+                    <input type="text" name="tableLabel" placeholder="Mesa 4, Familia Perez, Pedido terraza" required>
+                    <button class="secondary-btn" type="submit" th:disabled="${openSession == null}">Guardar ticket en espera</button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Tickets en espera</h3>
+                        <p class="muted">Mesas abiertas o cuentas pendientes por cancelar.</p>
+                    </div>
+                </div>
+
+                <div class="pending-tickets-grid" th:if="${!#lists.isEmpty(pendingTickets)}">
+                    <article class="pending-ticket-card" th:each="ticket : ${pendingTickets}">
+                        <div class="pending-ticket-head">
+                            <div>
+                                <span class="product-pill">En espera</span>
+                                <h4 th:text="${ticket.tableLabel}"></h4>
+                            </div>
+                            <strong th:text="${ticket.ticketNumber}"></strong>
+                        </div>
+
+                        <div class="pending-items">
+                            <p th:each="item : ${ticket.items}"
+                               th:text="|${item.quantity} x ${item.product.name}|"></p>
+                        </div>
+
+                        <div class="ticket-summary" th:attr="data-total=${ticket.total}">
+                            <span>Total</span>
+                            <strong class="sale-total-label" th:text="${#numbers.formatDecimal(ticket.total, 1, 'COMMA', 2, 'POINT')}"></strong>
+                        </div>
+
+                        <form class="pending-payment-form" th:action="@{/caja/cobrar-ticket/{saleId}(saleId=${ticket.id})}" method="post">
+                            <select name="paymentMethod" class="payment-method-select">
+                                <option value="EFECTIVO">Efectivo</option>
+                                <option value="TARJETA">Tarjeta</option>
+                                <option value="TRANSFERENCIA">Transferencia</option>
+                            </select>
+                            <input type="number" step="0.01" name="amountReceived" class="amount-received-input" placeholder="Valor recibido">
+                            <div class="change-box compact">
+                                <span>Ingresado</span>
+                                <strong class="amount-received-label">0.00</strong>
+                                <span>Cambio</span>
+                                <strong class="change-due-label">0.00</strong>
+                            </div>
+                            <button class="primary-btn" type="submit">Cobrar ticket</button>
+                        </form>
+                    </article>
+                </div>
+                <div class="empty-box" th:if="${#lists.isEmpty(pendingTickets)}">
+                    No hay mesas o tickets pendientes en este momento.
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+</body>
+</html>

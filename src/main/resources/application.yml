@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: cajero-pos
+  mvc:
+    hiddenmethod:
+      filter:
+        enabled: true
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

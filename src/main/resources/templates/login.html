@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingreso al sistema</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="login-page">
+<main class="login-wrapper">
+    <section class="login-card">
+        <p class="eyebrow">PanSoft POS</p>
+        <h1>Acceso empresarial</h1>
+        <p class="muted">Ingresa con tus credenciales para administrar ventas, turnos y reportes.</p>
+
+        <div class="alert error" th:if="${param.error}">
+            Usuario o contrasena incorrectos.
+        </div>
+        <div class="alert success" th:if="${param.logout}">
+            Sesion cerrada correctamente.
+        </div>
+
+        <form class="login-form" th:action="@{/login}" method="post">
+            <label>
+                Usuario
+                <input type="text" name="username" placeholder="admin" required>
+            </label>
+            <label>
+                Contrasena
+                <input type="password" name="password" placeholder="********" required>
+            </label>
+            <button class="primary-btn" type="submit">Ingresar</button>
+        </form>
+
+        <div class="login-help">
+            <strong>Usuarios demo</strong>
+            <p><code>admin</code> / <code>Admin123*</code></p>
+            <p><code>cajero</code> / <code>Caja123*</code></p>
+            <p><code>supervisor</code> / <code>Super123*</code></p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

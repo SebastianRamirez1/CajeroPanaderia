@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <h1>PanSoft POS</h1>
+        <nav>
+            <a class="active" th:href="@{/}">Dashboard</a>
+            <a th:href="@{/caja}">Caja</a>
+            <a th:href="@{/productos}">Productos</a>
+            <a th:href="@{/reportes}">Reportes</a>
+            <a th:href="@{/base-datos}">Base de datos</a>
+        </nav>
+        <div class="sidebar-footer">
+            <p th:text="'Usuario: ' + ${username}"></p>
+            <form th:action="@{/logout}" method="post">
+                <button class="secondary-btn full-width-btn" type="submit">Cerrar sesion</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="content">
+        <div th:if="${successMessage}" class="alert success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert error" th:text="${errorMessage}"></div>
+
+        <section class="hero">
+            <div>
+                <p class="eyebrow">Sistema empresarial</p>
+                <h2>Controla ventas, inventario y operacion diaria de tu panaderia</h2>
+                <p class="muted">Una base profesional para seguir construyendo reportes, usuarios, turnos y facturacion.</p>
+            </div>
+            <a class="primary-btn" th:href="@{/caja}">Ir a caja</a>
+        </section>
+
+        <section class="metrics-grid">
+            <article class="metric-card">
+                <span>Ventas de hoy</span>
+                <strong th:text="${#numbers.formatDecimal(metrics.todayRevenue, 1, 'COMMA', 2, 'POINT')}"></strong>
+            </article>
+            <article class="metric-card">
+                <span>Transacciones</span>
+                <strong th:text="${metrics.todaySalesCount}"></strong>
+            </article>
+            <article class="metric-card">
+                <span>Productos activos</span>
+                <strong th:text="${metrics.activeProducts}"></strong>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Estado de caja</h3>
+            </div>
+
+            <div th:if="${metrics.openCashSession != null}" class="session-grid">
+                <article class="metric-card">
+                    <span>Turno actual</span>
+                    <strong th:text="${metrics.openCashSession.session.code}"></strong>
+                </article>
+                <article class="metric-card">
+                    <span>Base de apertura</span>
+                    <strong th:text="${#numbers.formatDecimal(metrics.openCashSession.session.openingBase, 1, 'COMMA', 2, 'POINT')}"></strong>
+                </article>
+                <article class="metric-card">
+                    <span>Ventas del turno</span>
+                    <strong th:text="${#numbers.formatDecimal(metrics.openCashSession.salesTotal, 1, 'COMMA', 2, 'POINT')}"></strong>
+                </article>
+                <form class="session-form full-width-card" th:action="@{/turnos/cerrar}" method="post">
+                    <label>
+                        Valor de cierre
+                        <input type="number" step="0.01" name="closingAmount" placeholder="500000" required>
+                    </label>
+                    <label>
+                        Observaciones
+                        <input type="text" name="notes" placeholder="Resumen del turno">
+                    </label>
+                    <button class="primary-btn" type="submit">Cerrar caja</button>
+                </form>
+            </div>
+
+            <form th:if="${metrics.openCashSession == null}" class="session-form" th:action="@{/turnos/abrir}" method="post">
+                <label>
+                    Base inicial
+                    <input type="number" step="0.01" name="openingBase" placeholder="100000" required>
+                </label>
+                <label>
+                    Observaciones
+                    <input type="text" name="notes" placeholder="Inicio de turno de la manana">
+                </label>
+                <button class="primary-btn" type="submit">Abrir caja</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Ultimas ventas</h3>
+            </div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Factura</th>
+                    <th>Fecha</th>
+                    <th>Cajero</th>
+                    <th>Pago</th>
+                    <th>Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="sale : ${metrics.recentSales}">
+                    <td th:text="${sale.invoiceNumber}"></td>
+                    <td th:text="${#temporals.format(sale.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${sale.soldBy.fullName}"></td>
+                    <td th:text="${sale.paymentMethod}"></td>
+                    <td th:text="${#numbers.formatDecimal(sale.total, 1, 'COMMA', 2, 'POINT')}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(metrics.recentSales)}">
+                    <td colspan="5">Aun no se han registrado ventas.</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+</body>
+</html>

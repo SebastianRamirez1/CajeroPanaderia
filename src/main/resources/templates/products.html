@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <h1>PanSoft POS</h1>
+        <nav>
+            <a th:href="@{/}">Dashboard</a>
+            <a th:href="@{/caja}">Caja</a>
+            <a class="active" th:href="@{/productos}">Productos</a>
+            <a th:href="@{/reportes}">Reportes</a>
+            <a th:href="@{/base-datos}">Base de datos</a>
+        </nav>
+    </aside>
+
+    <main class="content two-columns">
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Crear producto</h3>
+            </div>
+
+            <form class="form-grid" th:action="@{/productos}" th:object="${productForm}" method="post">
+                <label>
+                    SKU
+                    <input type="text" th:field="*{sku}" placeholder="PAN-010">
+                    <small class="field-error" th:errors="*{sku}"></small>
+                </label>
+                <label>
+                    Nombre
+                    <input type="text" th:field="*{name}" placeholder="Pan de bono">
+                    <small class="field-error" th:errors="*{name}"></small>
+                </label>
+                <label class="full-width">
+                    Descripcion
+                    <textarea th:field="*{description}" rows="3" placeholder="Descripcion comercial del producto"></textarea>
+                </label>
+                <label>
+                    Precio
+                    <input type="number" step="0.01" th:field="*{price}" placeholder="2500">
+                    <small class="field-error" th:errors="*{price}"></small>
+                </label>
+                <label>
+                    Stock
+                    <input type="number" th:field="*{stock}" placeholder="30">
+                    <small class="field-error" th:errors="*{stock}"></small>
+                </label>
+                <label class="full-width">
+                    Categoria
+                    <select th:field="*{categoryId}">
+                        <option value="">Selecciona una categoria</option>
+                        <option th:each="category : ${categories}"
+                                th:value="${category.id}"
+                                th:text="${category.name}"></option>
+                    </select>
+                    <small class="field-error" th:errors="*{categoryId}"></small>
+                </label>
+
+                <button class="primary-btn" type="submit">Guardar producto</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Catalogo actual</h3>
+            </div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Producto</th>
+                    <th>Categoria</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="product : ${products}">
+                    <td th:text="${product.sku}"></td>
+                    <td th:text="${product.name}"></td>
+                    <td th:text="${product.category.name}"></td>
+                    <td th:text="${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}"></td>
+                    <td th:text="${product.stock}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+</body>
+</html>
